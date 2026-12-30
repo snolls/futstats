@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" fill="none">
+  <rect width="192" height="192" rx="36" fill="#F6F4EF" />
+  <rect x="4" y="4" width="184" height="184" rx="32" stroke="#141412" stroke-opacity="0.12" stroke-width="3" />
+  <circle cx="144" cy="48" r="14" fill="#D9381E" />
+  <text x="38" y="124" fill="#141412" font-family="Georgia, serif" font-size="84" font-weight="600" letter-spacing="-4">FS</text>
+</svg>

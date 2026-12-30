@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: var(--bg-paper);
+  --color-surface: var(--bg-surface);
+  --color-surface-hover: var(--bg-surface-hover);
+  --color-ink: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-vermilion: var(--accent-vermilion);
+  --color-vermilion-soft: var(--accent-vermilion-soft);
+
+  --font-editorial: "Newsreader", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --bg-paper: #F6F4EF;
+  --bg-surface: #EDEAE2;
+  --bg-surface-hover: #E5E1D7;
+
+  --border-hairline: rgba(20, 20, 18, 0.12);
+  --border-strong: rgba(20, 20, 18, 0.24);
+
+  --ink-primary: #141412;
+  --ink-secondary: #5A5852;
+
+  --accent-vermilion: #D9381E;
+  --accent-vermilion-soft: rgba(217, 56, 30, 0.08);
+
+  /* Sellos editoriales de pago */
+  --stamp-paid-text: #3D5236;
+  --stamp-paid-bg: rgba(61, 82, 54, 0.10);
+  --stamp-paid-border: rgba(61, 82, 54, 0.28);
+
+  --stamp-notified-text: #8A5A12;
+  --stamp-notified-bg: rgba(138, 90, 18, 0.10);
+  --stamp-notified-border: rgba(138, 90, 18, 0.30);
+
+  --stamp-pending-text: #141412;
+  --stamp-pending-bg: transparent;
+  --stamp-pending-border: rgba(20, 20, 18, 0.28);
+
+  --stamp-exempt-text: #6E6B63;
+  --stamp-exempt-bg: rgba(110, 107, 99, 0.10);
+  --stamp-exempt-border: rgba(110, 107, 99, 0.22);
+
+  --font-editorial: "Newsreader", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-paper);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--bg-paper);
+    color: var(--ink-primary);
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    pointer-events: none;
+    opacity: 0.032;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-editorial);
+  letter-spacing: -0.025em;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.min-h-dvh-safe {
+  min-height: 100dvh;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
