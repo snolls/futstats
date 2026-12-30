@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { Check, Copy } from '@phosphor-icons/react';
+import { Check, Copy } from 'lucide-react';
 import { BottomDrawer } from '@/components/BottomDrawer';
 import { formatWhatsAppSummary } from '@/domain/whatsappFormatter';
 import { useFutstatsStore } from '@/store/useFutstatsStore';
@@ -40,16 +40,20 @@ export function WhatsAppDrawer({ open, onOpenChange, match }: WhatsAppDrawerProp
       description="Texto listo para pegar en el grupo del partido."
     >
       <div className="space-y-4">
-        <pre className="font-mono-num max-h-[50dvh] overflow-auto whitespace-pre-wrap border border-[rgba(20,20,18,0.14)] bg-[var(--bg-surface)] p-4 text-[12px] leading-relaxed text-[var(--ink-primary)] select-all">
+        <pre className="max-h-[50dvh] overflow-auto rounded-xl border border-white/10 bg-[#0F172A] p-4 font-mono text-[12px] leading-relaxed whitespace-pre-wrap text-[#CBD5E1] select-all">
           {summary}
         </pre>
 
         <button
           type="button"
           onClick={handleCopy}
-          className="touch-target flex w-full items-center justify-center gap-2 rounded-[2px] border border-[var(--ink-primary)] bg-[var(--ink-primary)] px-4 text-[14px] font-medium text-[var(--bg-paper)] transition-opacity hover:opacity-90 active:scale-[0.98]"
+          className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#10B981] px-4 text-[14px] font-semibold text-[#022C22] transition-colors hover:bg-[#22C55E] active:scale-[0.98]"
         >
-          {copied ? <Check size={16} weight="bold" /> : <Copy size={16} />}
+          {copied ? (
+            <Check size={17} strokeWidth={2.5} aria-hidden="true" />
+          ) : (
+            <Copy size={17} strokeWidth={2.2} aria-hidden="true" />
+          )}
           {copied ? 'Copiado al portapapeles' : 'Copiar convocatoria para WhatsApp'}
         </button>
       </div>

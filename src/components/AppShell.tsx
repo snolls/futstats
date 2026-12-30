@@ -1,6 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { CalendarBlank, Plus, Receipt, UserCircle } from '@phosphor-icons/react';
+import { Calendar, LogOut, Plus, User, Wallet } from 'lucide-react';
+import { BrandMark } from '@/components/BrandMark';
+import { PlayerAvatar } from '@/components/PlayerAvatar';
+import { useAuth } from '@/context/AuthContext';
 import { DEMO_PLAYER_USER_ID, ORGANIZER_USER_ID } from '@/data/mockData';
 import { CreateMatchDrawer } from '@/features/matches/CreateMatchDrawer';
 import { MatchDetail } from '@/features/matches/MatchDetail';
@@ -12,21 +15,38 @@ import { useFutstatsStore } from '@/store/useFutstatsStore';
 
 type NavSection = 'matches' | 'balances' | 'profile';
 
-const NAV_ITEMS: { id: NavSection; label: string; icon: typeof CalendarBlank }[] = [
-  { id: 'matches', label: 'Partidos', icon: CalendarBlank },
-  { id: 'balances', label: 'Saldos', icon: Receipt },
-  { id: 'profile', label: 'Perfil', icon: UserCircle },
+const NAV_ITEMS: { id: NavSection; label: string; icon: typeof Calendar }[] = [
+  { id: 'matches', label: 'Partidos', icon: Calendar },
+  { id: 'balances', label: 'Saldos', icon: Wallet },
+  { id: 'profile', label: 'Perfil', icon: User },
 ];
 
-export function AppShell() {
+export interface AppShellProps {
+  onLogout?: () => void;
+  initialOpenCreate?: boolean;
+  onConsumedCreate?: () => void;
+}
+
+export function AppShell({
+  onLogout,
+  initialOpenCreate = false,
+  onConsumedCreate,
+}: AppShellProps) {
+  const { user, isDemoMode, dbStatus } = useAuth();
   const { matches, activeUser, isOrganizer, switchActiveUser, getPlayerBalances } =
     useFutstatsStore();
 
   const [section, setSection] = useState<NavSection>('matches');
-  // On mobile, null shows the match list; on desktop, we fall back to the first match
   const [mobileMatchId, setMobileMatchId] = useState<string | null>(null);
   const [desktopMatchId, setDesktopMatchId] = useState<string | null>(matches[0]?.id ?? null);
   const [createOpen, setCreateOpen] = useState(false);
+
+  useEffect(() => {
+    if (initialOpenCreate) {
+      setCreateOpen(true);
+      onConsumedCreate?.();
+    }
+  }, [initialOpenCreate, onConsumedCreate]);
 
   const openDebtsTotal = useMemo(
     () => getPlayerBalances().filter((b) => b.totalOwed > 0).length,
@@ -58,35 +78,120 @@ export function AppShell() {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[var(--bg-paper)] text-[var(--ink-primary)]">
-      {/* Top editorial header */}
+    <div className="min-h-[100dvh] bg-[#0B1120] text-[#F8FAFC]">
+      {/* Top header */}
       <header
-        className="sticky top-0 z-30 flex min-h-14 items-center justify-between border-b border-[rgba(20,20,18,0.12)] bg-[var(--bg-paper)]/95 px-4 backdrop-blur-[4px] lg:px-6"
+        className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-3 border-b border-white/[0.08] bg-[#0F172A]/95 px-4 backdrop-blur-md lg:px-6"
         style={{ paddingTop: 'env(safe-area-inset-top)' }}
       >
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => {
               setSection('matches');
               setMobileMatchId(null);
             }}
-            className="flex items-baseline gap-2 text-left"
+            className="flex min-h-[44px] items-center gap-2.5 text-left active:scale-[0.98]"
           >
-            <span className="font-editorial text-[24px] leading-none font-medium tracking-[-0.03em] text-[var(--ink-primary)]">
-              FutStats
+            <BrandMark size={32} className="shrink-0" />
+            <div className="flex flex-col leading-none">
+              <span className="text-[18px] font-bold tracking-[-0.02em] text-[#F8FAFC]">
+                FutStats
+              </span>
+              <span className="mt-0.5 hidden text-[10px] font-semibold tracking-wider text-[#34D399] uppercase sm:block">
+                Matchday
+              </span>
+            </div>
+          </button>
+
+          {/* Compact Supabase / Demo status indicator */}
+          {dbStatus === 'connected' && user ? (
+            <span className="hidden items-center gap-1.5 rounded-full border border-[#10B981]/25 bg-[#10B981]/10 px-2.5 py-1 text-[11px] font-semibold text-[#34D399] sm:inline-flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" aria-hidden="true" />
+              Supabase
             </span>
-            <span className="font-mono-num hidden text-[10px] uppercase tracking-[0.08em] text-[var(--accent-vermilion)] sm:inline">
-              Matchday
+          ) : isDemoMode && !user ? (
+            <span className="hidden items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold text-[#94A3B8] sm:inline-flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8]" aria-hidden="true" />
+              Demo
+            </span>
+          ) : dbStatus === 'connected' ? (
+            <span className="hidden items-center gap-1.5 rounded-full border border-[#10B981]/25 bg-[#10B981]/10 px-2.5 py-1 text-[11px] font-semibold text-[#34D399] sm:inline-flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" aria-hidden="true" />
+              Supabase
+            </span>
+          ) : null}
+        </div>
+
+        <div className="flex items-center gap-2">
+          {/* Compact demo role switcher (mobile + desktop) */}
+          <button
+            type="button"
+            onClick={handleToggleRole}
+            title="Cambiar rol demo (Organizador / Jugador)"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/10 bg-[#1E293B] py-1 pr-2.5 pl-1.5 text-[12px] font-medium text-[#F8FAFC] transition-colors hover:border-white/20 hover:bg-[#263349] active:scale-[0.97] sm:min-h-[40px] sm:gap-2 sm:pr-3"
+          >
+            <PlayerAvatar
+              id={activeUser.id}
+              name={activeUser.fullName}
+              size="sm"
+              className="h-7 w-7 text-[12px]"
+            />
+            <span className="flex items-center gap-1.5">
+              <span
+                className={cn(
+                  'h-1.5 w-1.5 rounded-full',
+                  isOrganizer ? 'bg-[#10B981]' : 'bg-[#38BDF8]',
+                )}
+              />
+              <span className="font-semibold text-[#F8FAFC] sm:hidden">
+                {isOrganizer ? 'ORG' : 'JUG'}
+              </span>
+              <span className="hidden text-[#F8FAFC] sm:inline">
+                {isOrganizer ? 'Organizador' : 'Jugador'}
+              </span>
+              <span className="hidden text-[#94A3B8] sm:inline">
+                · {activeUser.fullName.split(' ')[0]}
+              </span>
             </span>
           </button>
 
+          <button
+            type="button"
+            onClick={() => setCreateOpen(true)}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#10B981] px-3.5 text-[13px] font-semibold text-[#022C22] transition-colors hover:bg-[#22C55E] active:scale-[0.97]"
+          >
+            <Plus size={16} strokeWidth={2.5} aria-hidden="true" />
+            <span className="hidden sm:inline">Nuevo partido</span>
+            <span className="sm:hidden">Nuevo</span>
+          </button>
+
+          {onLogout && (
+            <button
+              type="button"
+              onClick={onLogout}
+              aria-label="Salir"
+              title="Salir"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 text-[13px] font-medium text-[#94A3B8] transition-colors hover:border-white/20 hover:bg-white/[0.08] hover:text-[#F8FAFC] active:scale-[0.97]"
+            >
+              <LogOut size={16} aria-hidden="true" />
+              <span className="hidden md:inline">Salir</span>
+            </button>
+          )}
+        </div>
+      </header>
+
+      {/* Main layout */}
+      <div className="lg:grid lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[360px_minmax(0,1fr)]">
+        {/* Desktop left sidebar */}
+        <aside className="hidden border-r border-white/[0.08] bg-[#0F172A] lg:flex lg:h-[calc(100dvh-4rem)] lg:flex-col">
           {/* Desktop nav tabs */}
           <nav
             aria-label="Navegación principal"
-            className="ml-6 hidden items-center gap-1 lg:flex"
+            className="grid grid-cols-3 gap-1 border-b border-white/[0.08] p-2.5"
           >
             {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
               const active = section === item.id;
               return (
                 <button
@@ -94,91 +199,58 @@ export function AppShell() {
                   type="button"
                   onClick={() => setSection(item.id)}
                   className={cn(
-                    'relative inline-flex h-14 items-center gap-1.5 px-3 text-[13px] font-medium transition-colors',
+                    'relative flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg px-2 text-[12px] font-semibold transition-colors active:scale-[0.97]',
                     active
-                      ? 'text-[var(--ink-primary)]'
-                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',
+                      ? 'text-[#F8FAFC]'
+                      : 'text-[#94A3B8] hover:bg-white/[0.04] hover:text-[#F8FAFC]',
                   )}
                 >
-                  {item.label}
-                  {item.id === 'balances' && openDebtsTotal > 0 && (
-                    <span className="font-mono-num text-[10px] text-[var(--accent-vermilion)]">
-                      {openDebtsTotal}
-                    </span>
-                  )}
                   {active && (
                     <motion.span
-                      layoutId="desktop-top-nav-indicator"
+                      layoutId="desktop-sidebar-nav-pill"
                       transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className="absolute inset-x-3 bottom-0 h-[2px] bg-[var(--ink-primary)]"
+                      className="absolute inset-0 rounded-lg border border-white/10 bg-[#1E293B]"
                     />
+                  )}
+                  <Icon
+                    size={15}
+                    aria-hidden="true"
+                    className={cn('relative z-10', active && 'text-[#34D399]')}
+                  />
+                  <span className="relative z-10">{item.label}</span>
+                  {item.id === 'balances' && openDebtsTotal > 0 && (
+                    <span className="font-display-num relative z-10 ml-0.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#F87171]/20 px-1 text-[11px] font-bold text-[#F87171]">
+                      {openDebtsTotal}
+                    </span>
                   )}
                 </button>
               );
             })}
           </nav>
-        </div>
 
-        <div className="flex items-center gap-2">
-          {/* Discrete demo role switcher */}
-          <button
-            type="button"
-            onClick={handleToggleRole}
-            title="Cambiar rol demo (Organizador / Jugador)"
-            className="font-mono-num hidden min-h-[36px] items-center gap-1.5 rounded-[2px] border border-[rgba(20,20,18,0.16)] bg-[var(--bg-surface)] px-2.5 text-[10px] font-medium uppercase tracking-[0.06em] text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-surface-hover)] active:scale-[0.97] sm:inline-flex"
-          >
-            <span
-              className={cn(
-                'h-1.5 w-1.5 rounded-full',
-                isOrganizer ? 'bg-[var(--accent-vermilion)]' : 'bg-[var(--ink-secondary)]',
-              )}
+          {/* Scrollable match list inside sidebar */}
+          <div className="flex-1 overflow-y-auto">
+            <MatchList
+              selectedMatchId={section === 'matches' ? activeDesktopMatch?.id ?? null : null}
+              onSelectMatch={handleSelectMatch}
+              compact
             />
-            {isOrganizer ? 'Organizador' : 'Jugador'}
-            <span className="text-[var(--ink-secondary)]">· {activeUser.fullName.split(' ')[0]}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setCreateOpen(true)}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[2px] border border-[var(--ink-primary)] bg-[var(--ink-primary)] px-3 text-[12px] font-medium text-[var(--bg-paper)] transition-opacity hover:opacity-90 active:scale-[0.97] lg:min-h-[38px]"
-          >
-            <Plus size={14} weight="bold" />
-            <span>Partido</span>
-          </button>
-        </div>
-      </header>
-
-      {/* Main layout */}
-      <div className="lg:grid lg:min-h-[calc(100dvh-3.5rem)] lg:grid-cols-[380px_minmax(0,1fr)]">
-        {/* Desktop left sidebar: always shows match index */}
-        <aside className="hidden border-r border-[rgba(20,20,18,0.12)] lg:block lg:h-[calc(100dvh-3.5rem)] lg:overflow-y-auto">
-          <div className="border-b border-[rgba(20,20,18,0.12)] px-5 py-3">
-            <h2 className="font-mono-num text-[10px] font-medium uppercase tracking-[0.08em] text-[var(--ink-secondary)]">
-              Agenda de partidos
-            </h2>
           </div>
-          <MatchList
-            selectedMatchId={section === 'matches' ? activeDesktopMatch?.id ?? null : null}
-            onSelectMatch={handleSelectMatch}
-            compact
-          />
         </aside>
 
         {/* Main content column */}
-        <main className="min-w-0 lg:h-[calc(100dvh-3.5rem)] lg:overflow-y-auto">
+        <main className="min-w-0 bg-[#0B1120] lg:h-[calc(100dvh-4rem)] lg:overflow-y-auto">
           {section === 'matches' && (
             <>
-              {/* Desktop: always show selected match detail */}
               <div className="hidden lg:block">
                 {activeDesktopMatch ? (
-                  <MatchDetail match={activeDesktopMatch} />
+                  <MatchDetail key={activeDesktopMatch.id} match={activeDesktopMatch} />
                 ) : (
                   <EmptyMatchesState onCreate={() => setCreateOpen(true)} />
                 )}
               </div>
 
-              {/* Mobile: list or detail */}
-              <div className="pb-20 lg:hidden">
+              <div className="pb-24 lg:hidden">
                 {activeMobileMatch ? (
                   <MatchDetail
                     match={activeMobileMatch}
@@ -198,14 +270,14 @@ export function AppShell() {
             <BalancesView onOpenMatch={handleSelectMatch} />
           )}
 
-          {section === 'profile' && <ProfileView />}
+          {section === 'profile' && <ProfileView onLogout={onLogout} />}
         </main>
       </div>
 
       {/* Mobile fixed bottom navigation */}
       <nav
         aria-label="Navegación móvil"
-        className="fixed inset-x-0 bottom-0 z-30 flex border-t border-[rgba(20,20,18,0.14)] bg-[var(--bg-paper)]/98 backdrop-blur-[4px] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 flex border-t border-white/[0.08] bg-[#0F172A]/95 backdrop-blur-md lg:hidden"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
         {NAV_ITEMS.map((item) => {
@@ -220,17 +292,26 @@ export function AppShell() {
                 if (item.id === 'matches') setMobileMatchId(null);
               }}
               className={cn(
-                'relative flex min-h-[56px] flex-1 flex-col items-center justify-center gap-0.5 transition-colors active:bg-[var(--bg-surface)]',
-                active ? 'text-[var(--ink-primary)]' : 'text-[var(--ink-secondary)]',
+                'relative flex min-h-[56px] flex-1 flex-col items-center justify-center gap-1 transition-colors active:bg-white/[0.04]',
+                active ? 'text-[#34D399]' : 'text-[#94A3B8]',
               )}
             >
               {active && (
-                <span className="absolute inset-x-6 top-0 h-[2px] bg-[var(--accent-vermilion)]" />
+                <motion.span
+                  layoutId="mobile-bottom-nav-indicator"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  className="absolute inset-x-7 top-0 h-[2px] rounded-full bg-[#10B981]"
+                />
               )}
-              <Icon size={20} weight={active ? 'fill' : 'regular'} />
-              <span className="text-[10px] font-medium tracking-[0.02em]">
-                {item.label}
+              <span className="relative">
+                <Icon size={20} strokeWidth={active ? 2.3 : 1.9} aria-hidden="true" />
+                {item.id === 'balances' && openDebtsTotal > 0 && (
+                  <span className="font-display-num absolute -top-1.5 -right-2.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#F87171] px-1 text-[10px] font-bold text-[#022C22]">
+                    {openDebtsTotal}
+                  </span>
+                )}
               </span>
+              <span className="text-[11px] font-medium leading-none">{item.label}</span>
             </button>
           );
         })}
@@ -249,18 +330,21 @@ export function AppShell() {
 function EmptyMatchesState({ onCreate }: { onCreate: () => void }) {
   return (
     <div className="flex min-h-[60dvh] flex-col items-center justify-center px-6 text-center">
-      <p className="font-editorial text-[28px] text-[var(--ink-primary)]">
+      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-[#1E293B] text-[#34D399]">
+        <Calendar size={26} aria-hidden="true" />
+      </div>
+      <p className="text-[22px] font-bold tracking-[-0.02em] text-[#F8FAFC]">
         Sin partidos publicados
       </p>
-      <p className="mt-1 max-w-sm text-[13px] text-[var(--ink-secondary)]">
+      <p className="mt-1.5 max-w-sm text-[14px] text-[#94A3B8]">
         Crea tu primera convocatoria F5, F7 o F11 para abrir plazas y repartir costes.
       </p>
       <button
         type="button"
         onClick={onCreate}
-        className="touch-target mt-5 inline-flex items-center gap-2 rounded-[2px] border border-[var(--ink-primary)] bg-[var(--ink-primary)] px-5 text-[13px] font-medium text-[var(--bg-paper)]"
+        className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#10B981] px-5 text-[14px] font-semibold text-[#022C22] transition-colors hover:bg-[#22C55E] active:scale-[0.97]"
       >
-        <Plus size={16} weight="bold" />
+        <Plus size={18} strokeWidth={2.5} aria-hidden="true" />
         Crear primer partido
       </button>
     </div>

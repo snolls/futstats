@@ -17,9 +17,10 @@ export default defineConfig({
       manifest: {
         name: 'FutStats — Matchday',
         short_name: 'FutStats',
-        description: 'Gestión editorial de convocatorias, pagos y estadísticas de partido.',
-        theme_color: '#F6F4EF',
-        background_color: '#F6F4EF',
+        description:
+          'Organiza partidos de fútbol F5, F7 y F11 con convocatorias, equipos equilibrados y control de Bizum.',
+        theme_color: '#0B1120',
+        background_color: '#0B1120',
         display: 'standalone',
         start_url: '/',
         icons: [

@@ -1,7 +1,7 @@
 import { toast } from 'sonner';
-import { Check, PaperPlaneTilt } from '@phosphor-icons/react';
+import { Check, Send } from 'lucide-react';
 import { BottomDrawer } from '@/components/BottomDrawer';
-import { PaymentStamp } from '@/components/PaymentStamp';
+import { PaymentPill } from '@/components/PaymentPill';
 import { cn } from '@/lib/cn';
 import { ATTENDANCE_STATUS_LABEL, formatEur, getEntryName } from '@/lib/format';
 import { useFutstatsStore } from '@/store/useFutstatsStore';
@@ -79,35 +79,37 @@ export function PaymentActionDrawer({
       description={
         entry.isGuest
           ? 'Jugador invitado sin cuenta'
-          : `${entry.roleSlot === 'GK' ? 'Portero' : 'Jugador de campo'}`
+          : entry.roleSlot === 'GK'
+            ? 'Portero'
+            : 'Jugador de campo'
       }
     >
-      <div className="space-y-6">
+      <div className="space-y-5">
         {/* Summary strip */}
-        <div className="flex items-center justify-between border border-[rgba(20,20,18,0.12)] bg-[var(--bg-surface)] px-4 py-3">
+        <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#0F172A] px-4 py-3.5">
           <div>
-            <div className="text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--ink-secondary)]">
+            <div className="text-[11px] font-semibold tracking-wider text-[#94A3B8] uppercase">
               Cuota asignada
             </div>
-            <div className="font-mono-num mt-0.5 text-[24px] font-medium leading-none text-[var(--ink-primary)]">
+            <div className="font-display-num mt-0.5 text-[28px] leading-none font-bold text-[#F8FAFC]">
               {isWaitlist || entry.paymentStatus === 'exempt' ? '0,00 €' : formatEur(entry.amountDue)}
             </div>
           </div>
-          <PaymentStamp status={entry.paymentStatus} />
+          <PaymentPill status={entry.paymentStatus} size="md" />
         </div>
 
         {isWaitlist ? (
-          <p className="text-[13px] text-[var(--ink-secondary)]">
+          <p className="rounded-xl border border-white/10 bg-[#0F172A]/60 p-4 text-[13px] text-[#94A3B8]">
             Este jugador está en lista de espera. No tiene cuota asignada ni acciones de pago hasta entrar en convocatoria.
           </p>
         ) : isMatchOrganizer ? (
           <>
             {/* Payment status controls */}
             <div>
-              <h4 className="mb-2 text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--ink-secondary)]">
+              <h4 className="mb-2 text-[12px] font-semibold text-[#94A3B8]">
                 Estado del pago
               </h4>
-              <div className="divide-y divide-[rgba(20,20,18,0.12)] border border-[rgba(20,20,18,0.12)]">
+              <div className="space-y-2">
                 {PAYMENT_OPTIONS.map((opt) => {
                   const active = entry.paymentStatus === opt.value;
                   return (
@@ -116,17 +118,23 @@ export function PaymentActionDrawer({
                       type="button"
                       onClick={() => handleSetPayment(opt.value)}
                       className={cn(
-                        'touch-target flex w-full items-center justify-between px-4 py-3 text-left transition-colors active:scale-[0.99]',
-                        active ? 'bg-[var(--bg-surface)]' : 'bg-[var(--bg-paper)] hover:bg-[var(--bg-surface)]/60',
+                        'flex min-h-[54px] w-full items-center justify-between rounded-xl border px-4 py-2.5 text-left transition-colors active:scale-[0.99]',
+                        active
+                          ? 'border-[#10B981]/60 bg-[#10B981]/12'
+                          : 'border-white/10 bg-[#0F172A] hover:border-white/20',
                       )}
                     >
                       <div>
-                        <div className="text-[14px] font-medium text-[var(--ink-primary)]">
+                        <div className="text-[14px] font-semibold text-[#F8FAFC]">
                           {opt.label}
                         </div>
-                        <div className="text-[12px] text-[var(--ink-secondary)]">{opt.hint}</div>
+                        <div className="text-[12px] text-[#94A3B8]">{opt.hint}</div>
                       </div>
-                      {active && <Check size={18} weight="bold" className="text-[var(--ink-primary)]" />}
+                      {active && (
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#10B981] text-[#022C22]">
+                          <Check size={14} strokeWidth={3} aria-hidden="true" />
+                        </span>
+                      )}
                     </button>
                   );
                 })}
@@ -135,35 +143,36 @@ export function PaymentActionDrawer({
 
             {/* Attendance status controls */}
             <div>
-              <h4 className="mb-2 text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--ink-secondary)]">
+              <h4 className="mb-2 text-[12px] font-semibold text-[#94A3B8]">
                 Asistencia
               </h4>
               <div className="grid grid-cols-2 gap-2">
                 {ATTENDANCE_OPTIONS.map((opt) => {
                   const active = entry.attendanceStatus === opt.value;
+                  const isNoShow = opt.value === 'no_show';
                   return (
                     <button
                       key={opt.value}
                       type="button"
                       onClick={() => handleSetAttendance(opt.value)}
                       className={cn(
-                        'touch-target flex flex-col items-start justify-center rounded-[2px] border px-3 py-2.5 text-left transition-colors active:scale-[0.97]',
+                        'flex min-h-[60px] flex-col items-start justify-center rounded-xl border px-3.5 py-2.5 text-left transition-colors active:scale-[0.97]',
                         active
-                          ? opt.value === 'no_show'
-                            ? 'border-[var(--accent-vermilion)] bg-[var(--accent-vermilion-soft)] text-[var(--accent-vermilion)]'
-                            : 'border-[var(--ink-primary)] bg-[var(--ink-primary)] text-[var(--bg-paper)]'
-                          : 'border-[rgba(20,20,18,0.16)] bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:bg-[var(--bg-surface)]',
+                          ? isNoShow
+                            ? 'border-red-500/50 bg-red-500/15 text-[#F87171]'
+                            : 'border-[#10B981] bg-[#10B981] text-[#022C22]'
+                          : 'border-white/10 bg-[#0F172A] text-[#F8FAFC] hover:border-white/20',
                       )}
                     >
-                      <span className="text-[13px] font-medium">{opt.label}</span>
+                      <span className="text-[13px] font-bold">{opt.label}</span>
                       <span
                         className={cn(
-                          'mt-0.5 text-[11px]',
+                          'mt-0.5 text-[11px] leading-snug',
                           active
-                            ? opt.value === 'no_show'
-                              ? 'text-[var(--accent-vermilion)]/85'
-                              : 'text-[var(--bg-paper)]/75'
-                            : 'text-[var(--ink-secondary)]',
+                            ? isNoShow
+                              ? 'text-[#F87171]/85'
+                              : 'text-[#022C22]/80'
+                            : 'text-[#94A3B8]',
                         )}
                       >
                         {opt.hint}
@@ -176,9 +185,9 @@ export function PaymentActionDrawer({
           </>
         ) : (
           <div className="space-y-4">
-            <div className="border-t border-[rgba(20,20,18,0.12)] pt-3 text-[13px] text-[var(--ink-secondary)]">
-              Bizum del organizador:{' '}
-              <span className="font-mono-num font-medium text-[var(--ink-primary)]">
+            <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#0F172A] px-4 py-3 text-[13px]">
+              <span className="text-[#94A3B8]">Bizum del organizador</span>
+              <span className="font-display-num text-[18px] font-bold tracking-wide text-[#F8FAFC]">
                 {matchBizumPhone}
               </span>
             </div>
@@ -187,13 +196,13 @@ export function PaymentActionDrawer({
               <button
                 type="button"
                 onClick={handleNotifyBizum}
-                className="touch-target flex w-full items-center justify-center gap-2 rounded-[2px] border border-[var(--ink-primary)] bg-[var(--ink-primary)] px-4 text-[14px] font-medium text-[var(--bg-paper)] transition-opacity hover:opacity-90 active:scale-[0.98]"
+                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#10B981] px-4 text-[14px] font-semibold text-[#022C22] transition-colors hover:bg-[#22C55E] active:scale-[0.98]"
               >
-                <PaperPlaneTilt size={16} />
+                <Send size={16} strokeWidth={2.3} aria-hidden="true" />
                 Avisar Bizum enviado
               </button>
             ) : (
-              <p className="text-[13px] text-[var(--ink-secondary)]">
+              <p className="text-[13px] text-[#94A3B8]">
                 {entry.paymentStatus === 'paid'
                   ? 'Tu pago ya está confirmado.'
                   : entry.paymentStatus === 'notified'

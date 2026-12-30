@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
-import { ArrowUpRight } from '@phosphor-icons/react';
-import { PaymentStamp } from '@/components/PaymentStamp';
+import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
+import { PaymentPill } from '@/components/PaymentPill';
+import { PlayerAvatar } from '@/components/PlayerAvatar';
 import { formatEur, formatMatchDay } from '@/lib/format';
 import { useFutstatsStore } from '@/store/useFutstatsStore';
 
@@ -24,37 +25,39 @@ export function BalancesView({ onOpenMatch }: BalancesViewProps) {
   const totalGlobal = debtors.reduce((acc, d) => acc + d.totalOwed, 0);
 
   return (
-    <div className="px-4 py-6 pb-24 lg:px-8 lg:py-8 lg:pb-12">
-      <header className="border-b border-[rgba(20,20,18,0.12)] pb-5">
-        <div className="font-mono-num text-[11px] uppercase tracking-[0.06em] text-[var(--ink-secondary)]">
-          Tesorería acumulada
+    <div className="px-4 py-5 pb-24 lg:px-8 lg:py-6 lg:pb-10">
+      <header className="space-y-4">
+        <div>
+          <p className="text-[12px] font-semibold tracking-wider text-[#34D399] uppercase">
+            Tesorería acumulada
+          </p>
+          <h1 className="mt-1 text-[28px] leading-tight font-extrabold tracking-[-0.02em] text-[#F8FAFC] lg:text-[34px]">
+            Saldos pendientes
+          </h1>
         </div>
-        <h1 className="font-editorial mt-2 text-[32px] leading-[1.08] font-medium text-[var(--ink-primary)] lg:text-[40px]">
-          Saldos pendientes
-        </h1>
 
-        <div className="mt-5 grid grid-cols-3 gap-4">
-          <div>
-            <div className="text-[11px] uppercase tracking-[0.06em] text-[var(--ink-secondary)]">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="rounded-xl border border-white/[0.08] bg-[#1E293B] p-4">
+            <div className="text-[11px] font-semibold tracking-wider text-[#94A3B8] uppercase">
               Total abierto
             </div>
-            <div className="font-mono-num mt-1 text-[22px] font-medium leading-none text-[var(--ink-primary)] lg:text-[26px]">
+            <div className="font-display-num mt-1 text-[30px] leading-none font-bold text-[#F8FAFC]">
               {formatEur(totalGlobal)}
             </div>
           </div>
-          <div>
-            <div className="text-[11px] uppercase tracking-[0.06em] text-[var(--ink-secondary)]">
+          <div className="rounded-xl border border-white/[0.08] bg-[#1E293B] p-4">
+            <div className="text-[11px] font-semibold tracking-wider text-[#94A3B8] uppercase">
               Pendiente
             </div>
-            <div className="font-mono-num mt-1 text-[22px] font-medium leading-none text-[var(--accent-vermilion)] lg:text-[26px]">
+            <div className="font-display-num mt-1 text-[30px] leading-none font-bold text-[#F87171]">
               {formatEur(totalPending)}
             </div>
           </div>
-          <div>
-            <div className="text-[11px] uppercase tracking-[0.06em] text-[var(--ink-secondary)]">
+          <div className="rounded-xl border border-white/[0.08] bg-[#1E293B] p-4">
+            <div className="text-[11px] font-semibold tracking-wider text-[#94A3B8] uppercase">
               Avisado
             </div>
-            <div className="font-mono-num mt-1 text-[22px] font-medium leading-none text-[var(--stamp-notified-text)] lg:text-[26px]">
+            <div className="font-display-num mt-1 text-[30px] leading-none font-bold text-[#FBBF24]">
               {formatEur(totalNotified)}
             </div>
           </div>
@@ -62,16 +65,17 @@ export function BalancesView({ onOpenMatch }: BalancesViewProps) {
       </header>
 
       {debtors.length === 0 ? (
-        <div className="py-16 text-center">
-          <p className="font-editorial text-[24px] text-[var(--ink-primary)]">
-            Caja completamente al día
-          </p>
-          <p className="mt-1 text-[13px] text-[var(--ink-secondary)]">
+        <div className="mt-8 flex flex-col items-center justify-center rounded-2xl border border-white/[0.08] bg-[#1E293B] px-6 py-14 text-center">
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#10B981]/15 text-[#34D399]">
+            <CheckCircle2 size={24} aria-hidden="true" />
+          </div>
+          <p className="text-[20px] font-bold text-[#F8FAFC]">Caja completamente al día</p>
+          <p className="mt-1 text-[14px] text-[#94A3B8]">
             No hay cuotas pendientes ni avisadas en los partidos registrados.
           </p>
         </div>
       ) : (
-        <ul className="divide-y divide-[rgba(20,20,18,0.12)]">
+        <ul className="mt-5 space-y-3">
           {debtors.map((debtor) => {
             const entries = matchPlayers.filter((mp) =>
               debtor.isGuest
@@ -84,31 +88,44 @@ export function BalancesView({ onOpenMatch }: BalancesViewProps) {
             );
 
             return (
-              <li key={debtor.playerId} className="py-5">
-                <div className="flex items-baseline justify-between gap-4">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h2 className="font-editorial text-[22px] font-medium text-[var(--ink-primary)]">
-                        {debtor.fullName}
-                      </h2>
-                      {debtor.isGuest && (
-                        <span className="font-mono-num shrink-0 border border-[rgba(20,20,18,0.18)] px-1.5 py-0.5 text-[9px] leading-none uppercase tracking-[0.06em] text-[var(--ink-secondary)]">
-                          INV · Invitado
-                        </span>
-                      )}
+              <li
+                key={debtor.playerId}
+                className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#1E293B]"
+              >
+                <div className="flex items-center justify-between gap-4 border-b border-white/[0.08] px-4 py-3.5">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <PlayerAvatar
+                      id={debtor.playerId}
+                      name={debtor.fullName}
+                      size="md"
+                      isGuest={debtor.isGuest}
+                    />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <h2 className="truncate text-[16px] font-bold text-[#F8FAFC]">
+                          {debtor.fullName}
+                        </h2>
+                        {debtor.isGuest && (
+                          <span className="shrink-0 rounded border border-white/15 bg-white/5 px-1.5 py-0.5 text-[9px] leading-none font-bold text-[#94A3B8] uppercase">
+                            INV
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-0.5 text-[12px] text-[#94A3B8]">
+                        <span className="font-display-num text-[14px] font-semibold text-[#CBD5E1]">
+                          {debtor.openDebtsCount}
+                        </span>{' '}
+                        {debtor.openDebtsCount === 1 ? 'partido abierto' : 'partidos abiertos'}
+                      </p>
                     </div>
-                    <p className="font-mono-num mt-0.5 text-[11px] text-[var(--ink-secondary)]">
-                      {debtor.openDebtsCount}{' '}
-                      {debtor.openDebtsCount === 1 ? 'partido abierto' : 'partidos abiertos'}
-                    </p>
                   </div>
-                  <div className="font-mono-num text-[22px] font-medium text-[var(--ink-primary)]">
+                  <div className="font-display-num shrink-0 text-[26px] leading-none font-bold text-[#F8FAFC]">
                     {formatEur(debtor.totalOwed)}
                   </div>
                 </div>
 
                 {/* Breakdown of owed matches */}
-                <ul className="mt-3 divide-y divide-[rgba(20,20,18,0.08)] border-l-[2px] border-[rgba(20,20,18,0.14)] pl-3">
+                <ul className="divide-y divide-white/[0.06] bg-[#0F172A]/40">
                   {entries.map((mp) => {
                     const match = matchesById[mp.matchId];
                     if (!match) return null;
@@ -117,30 +134,31 @@ export function BalancesView({ onOpenMatch }: BalancesViewProps) {
                         <button
                           type="button"
                           onClick={() => onOpenMatch(match.id)}
-                          className="touch-target group flex w-full items-center justify-between gap-3 py-2 text-left transition-colors hover:bg-[var(--bg-surface)]/55"
+                          className="group flex min-h-[52px] w-full items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors hover:bg-white/[0.04] active:bg-white/[0.06]"
                         >
                           <div className="min-w-0">
-                            <div className="flex items-center gap-1.5 text-[13px] font-medium text-[var(--ink-primary)]">
+                            <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[#F8FAFC]">
                               <span className="truncate">{match.title}</span>
                               <ArrowUpRight
-                                size={13}
-                                className="shrink-0 text-[var(--ink-secondary)] group-hover:text-[var(--accent-vermilion)]"
+                                size={14}
+                                aria-hidden="true"
+                                className="shrink-0 text-[#94A3B8] transition-colors group-hover:text-[#34D399]"
                               />
                             </div>
-                            <div className="font-mono-num mt-0.5 flex items-center gap-2 text-[11px] text-[var(--ink-secondary)]">
-                              <span>{formatMatchDay(match.scheduledAt)}</span>
+                            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[12px] text-[#94A3B8]">
+                              <span className="font-medium">{formatMatchDay(match.scheduledAt)}</span>
                               {mp.attendanceStatus === 'no_show' && (
-                                <span className="text-[var(--accent-vermilion)]">
+                                <span className="font-semibold text-[#F87171]">
                                   No-show (cuota retenida)
                                 </span>
                               )}
                             </div>
                           </div>
                           <div className="flex shrink-0 items-center gap-2.5">
-                            <span className="font-mono-num text-[13px] font-medium text-[var(--ink-primary)]">
+                            <span className="font-display-num text-[17px] font-bold text-[#F8FAFC]">
                               {formatEur(mp.amountDue)}
                             </span>
-                            <PaymentStamp status={mp.paymentStatus} compact />
+                            <PaymentPill status={mp.paymentStatus} size="sm" />
                           </div>
                         </button>
                       </li>

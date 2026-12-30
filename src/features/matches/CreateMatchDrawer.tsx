@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { Plus } from '@phosphor-icons/react';
+import { Plus } from 'lucide-react';
 import { BottomDrawer } from '@/components/BottomDrawer';
 import { cn } from '@/lib/cn';
 import { useFutstatsStore } from '@/store/useFutstatsStore';
@@ -91,7 +91,7 @@ export function CreateMatchDrawer({ open, onOpenChange, onCreated }: CreateMatch
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--ink-secondary)]">
+          <span className="mb-1.5 block text-[12px] font-semibold text-[#94A3B8]">
             Formato
           </span>
           <div className="grid grid-cols-3 gap-2">
@@ -107,17 +107,19 @@ export function CreateMatchDrawer({ open, onOpenChange, onCreated }: CreateMatch
                     setTotalPitchCost(fmt === 'F5' ? '50' : fmt === 'F7' ? '70' : '110');
                   }}
                   className={cn(
-                    'touch-target flex flex-col items-center justify-center rounded-[2px] border py-2 transition-colors active:scale-[0.97]',
+                    'flex min-h-[54px] flex-col items-center justify-center rounded-xl border py-2 transition-colors active:scale-[0.97]',
                     active
-                      ? 'border-[var(--ink-primary)] bg-[var(--ink-primary)] text-[var(--bg-paper)]'
-                      : 'border-[rgba(20,20,18,0.16)] bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:bg-[var(--bg-surface)]',
+                      ? 'border-[#10B981] bg-[#10B981] text-[#022C22]'
+                      : 'border-white/12 bg-[#0F172A] text-[#F8FAFC] hover:border-white/25',
                   )}
                 >
-                  <span className="font-mono-num text-[13px] font-medium">{fmt}</span>
+                  <span className="font-display-num text-[17px] leading-none font-bold">
+                    {fmt}
+                  </span>
                   <span
                     className={cn(
-                      'font-mono-num text-[10px]',
-                      active ? 'text-[var(--bg-paper)]/75' : 'text-[var(--ink-secondary)]',
+                      'font-display-num mt-0.5 text-[12px] font-semibold',
+                      active ? 'text-[#022C22]/80' : 'text-[#94A3B8]',
                     )}
                   >
                     {p.maxGkSlots}P + {p.maxFieldSlots}C
@@ -126,15 +128,27 @@ export function CreateMatchDrawer({ open, onOpenChange, onCreated }: CreateMatch
               );
             })}
           </div>
-          <p className="font-mono-num mt-1.5 text-[11px] text-[var(--ink-secondary)]">
-            Cupo automático: {preset.maxGkSlots} porteros · {preset.maxFieldSlots} campo ({preset.totalSlots} total)
+          <p className="mt-1.5 text-[12px] text-[#94A3B8]">
+            Cupo automático:{' '}
+            <span className="font-display-num text-[14px] font-semibold text-[#CBD5E1]">
+              {preset.maxGkSlots}
+            </span>{' '}
+            porteros ·{' '}
+            <span className="font-display-num text-[14px] font-semibold text-[#CBD5E1]">
+              {preset.maxFieldSlots}
+            </span>{' '}
+            campo (
+            <span className="font-display-num text-[14px] font-semibold text-[#34D399]">
+              {preset.totalSlots}
+            </span>{' '}
+            total)
           </p>
         </div>
 
         <div>
           <label
             htmlFor="match-title"
-            className="mb-1 block text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--ink-secondary)]"
+            className="mb-1.5 block text-[12px] font-semibold text-[#94A3B8]"
           >
             Título
           </label>
@@ -144,7 +158,7 @@ export function CreateMatchDrawer({ open, onOpenChange, onCreated }: CreateMatch
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Ej. Jueves nocturno Retiro"
-            className="touch-target w-full rounded-[2px] border border-[rgba(20,20,18,0.18)] bg-[var(--bg-paper)] px-3 text-[14px] text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]/60 focus:border-[var(--ink-primary)] focus:outline-none"
+            className="min-h-[44px] w-full rounded-xl border border-white/12 bg-[#0F172A] px-3.5 text-[14px] text-[#F8FAFC] placeholder:text-[#8E9EB5] focus:border-[#10B981] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]/35"
           />
         </div>
 
@@ -152,7 +166,7 @@ export function CreateMatchDrawer({ open, onOpenChange, onCreated }: CreateMatch
           <div>
             <label
               htmlFor="match-location"
-              className="mb-1 block text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--ink-secondary)]"
+              className="mb-1.5 block text-[12px] font-semibold text-[#94A3B8]"
             >
               Instalación
             </label>
@@ -162,13 +176,13 @@ export function CreateMatchDrawer({ open, onOpenChange, onCreated }: CreateMatch
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               placeholder="Ej. Polideportivo Chamartín"
-              className="touch-target w-full rounded-[2px] border border-[rgba(20,20,18,0.18)] bg-[var(--bg-paper)] px-3 text-[14px] text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]/60 focus:border-[var(--ink-primary)] focus:outline-none"
+              className="min-h-[44px] w-full rounded-xl border border-white/12 bg-[#0F172A] px-3.5 text-[14px] text-[#F8FAFC] placeholder:text-[#8E9EB5] focus:border-[#10B981] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]/35"
             />
           </div>
           <div>
             <label
               htmlFor="match-pitch"
-              className="mb-1 block text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--ink-secondary)]"
+              className="mb-1.5 block text-[12px] font-semibold text-[#94A3B8]"
             >
               Pista (opcional)
             </label>
@@ -178,7 +192,7 @@ export function CreateMatchDrawer({ open, onOpenChange, onCreated }: CreateMatch
               value={pitchName}
               onChange={(e) => setPitchName(e.target.value)}
               placeholder="Ej. Pista 2 cubierta"
-              className="touch-target w-full rounded-[2px] border border-[rgba(20,20,18,0.18)] bg-[var(--bg-paper)] px-3 text-[14px] text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]/60 focus:border-[var(--ink-primary)] focus:outline-none"
+              className="min-h-[44px] w-full rounded-xl border border-white/12 bg-[#0F172A] px-3.5 text-[14px] text-[#F8FAFC] placeholder:text-[#8E9EB5] focus:border-[#10B981] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]/35"
             />
           </div>
         </div>
@@ -186,7 +200,7 @@ export function CreateMatchDrawer({ open, onOpenChange, onCreated }: CreateMatch
         <div>
           <label
             htmlFor="match-date"
-            className="mb-1 block text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--ink-secondary)]"
+            className="mb-1.5 block text-[12px] font-semibold text-[#94A3B8]"
           >
             Fecha y hora
           </label>
@@ -195,7 +209,7 @@ export function CreateMatchDrawer({ open, onOpenChange, onCreated }: CreateMatch
             type="datetime-local"
             value={scheduledAt}
             onChange={(e) => setScheduledAt(e.target.value)}
-            className="touch-target font-mono-num w-full rounded-[2px] border border-[rgba(20,20,18,0.18)] bg-[var(--bg-paper)] px-3 text-[13px] text-[var(--ink-primary)] focus:border-[var(--ink-primary)] focus:outline-none"
+            className="min-h-[44px] w-full rounded-xl border border-white/12 bg-[#0F172A] px-3.5 text-[14px] text-[#F8FAFC] focus:border-[#10B981] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]/35"
           />
         </div>
 
@@ -203,7 +217,7 @@ export function CreateMatchDrawer({ open, onOpenChange, onCreated }: CreateMatch
           <div>
             <label
               htmlFor="match-cost"
-              className="mb-1 block text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--ink-secondary)]"
+              className="mb-1.5 block text-[12px] font-semibold text-[#94A3B8]"
             >
               Coste total (€)
             </label>
@@ -215,13 +229,13 @@ export function CreateMatchDrawer({ open, onOpenChange, onCreated }: CreateMatch
               min="0"
               value={totalPitchCost}
               onChange={(e) => setTotalPitchCost(e.target.value)}
-              className="touch-target font-mono-num w-full rounded-[2px] border border-[rgba(20,20,18,0.18)] bg-[var(--bg-paper)] px-3 text-[14px] text-[var(--ink-primary)] focus:border-[var(--ink-primary)] focus:outline-none"
+              className="font-display-num min-h-[44px] w-full rounded-xl border border-white/12 bg-[#0F172A] px-3.5 text-[18px] font-bold text-[#F8FAFC] focus:border-[#10B981] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]/35"
             />
           </div>
           <div>
             <label
               htmlFor="match-bizum"
-              className="mb-1 block text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--ink-secondary)]"
+              className="mb-1.5 block text-[12px] font-semibold text-[#94A3B8]"
             >
               Teléfono Bizum
             </label>
@@ -231,16 +245,16 @@ export function CreateMatchDrawer({ open, onOpenChange, onCreated }: CreateMatch
               value={bizumPhone}
               onChange={(e) => setBizumPhone(e.target.value)}
               placeholder="612 345 678"
-              className="touch-target font-mono-num w-full rounded-[2px] border border-[rgba(20,20,18,0.18)] bg-[var(--bg-paper)] px-3 text-[14px] text-[var(--ink-primary)] focus:border-[var(--ink-primary)] focus:outline-none"
+              className="font-display-num min-h-[44px] w-full rounded-xl border border-white/12 bg-[#0F172A] px-3.5 text-[17px] tracking-wide text-[#F8FAFC] placeholder:text-[#8E9EB5] focus:border-[#10B981] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]/35"
             />
           </div>
         </div>
 
         <button
           type="submit"
-          className="touch-target mt-2 flex w-full items-center justify-center gap-2 rounded-[2px] border border-[var(--ink-primary)] bg-[var(--ink-primary)] px-4 text-[14px] font-medium text-[var(--bg-paper)] transition-opacity hover:opacity-90 active:scale-[0.98]"
+          className="mt-2 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#10B981] px-4 text-[14px] font-semibold text-[#022C22] transition-colors hover:bg-[#22C55E] active:scale-[0.98]"
         >
-          <Plus size={16} weight="bold" />
+          <Plus size={18} strokeWidth={2.5} aria-hidden="true" />
           Publicar partido
         </button>
       </form>

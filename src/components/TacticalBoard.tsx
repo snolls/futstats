@@ -1,25 +1,28 @@
 import { motion } from 'framer-motion';
-import { ArrowsLeftRight, Scales } from '@phosphor-icons/react';
+import { ArrowLeftRight, Scale } from 'lucide-react';
+import { PitchSvg } from '@/components/PitchSvg';
+import { PlayerAvatar } from '@/components/PlayerAvatar';
+import { PositionBadge } from '@/components/PositionBadge';
+import { SkillStars } from '@/components/SkillStars';
 import { cn } from '@/lib/cn';
-import { getEntryPosition, getEntryShortName, getEntrySkill } from '@/lib/format';
+import { getEntryName, getEntryPosition, getEntryShortName, getEntrySkill } from '@/lib/format';
 import type { MatchPlayer, Position, Profile, TeamSide } from '@/types/futstats';
 
 const LINE_ORDER: Position[] = ['POR', 'DEF', 'MED', 'DEL'];
 
-// Vertical percentages inside the half-field for each team.
-// Team A attacks downward (top half), Team B attacks upward (bottom half).
-const TEAM_A_Y: Record<Position, number> = {
-  POR: 7.5,
-  DEF: 20,
-  MED: 33,
-  DEL: 44.5,
+// Horizontal layout matching PitchSvg (left = Team A attacking right, right = Team B attacking left)
+const TEAM_A_X: Record<Position, number> = {
+  POR: 10,
+  DEF: 22,
+  MED: 34,
+  DEL: 45,
 };
 
-const TEAM_B_Y: Record<Position, number> = {
-  POR: 92.5,
-  DEF: 80,
-  MED: 67,
-  DEL: 55.5,
+const TEAM_B_X: Record<Position, number> = {
+  POR: 90,
+  DEF: 78,
+  MED: 66,
+  DEL: 55,
 };
 
 interface PositionedToken {
@@ -37,7 +40,7 @@ function layoutTeamTokens(
   side: TeamSide,
   profilesById: Record<string, Profile>,
 ): PositionedToken[] {
-  const yMap = side === 'A' ? TEAM_A_Y : TEAM_B_Y;
+  const xMap = side === 'A' ? TEAM_A_X : TEAM_B_X;
   const result: PositionedToken[] = [];
 
   for (const pos of LINE_ORDER) {
@@ -49,11 +52,11 @@ function layoutTeamTokens(
     if (count === 0) continue;
 
     group.forEach((entry, idx) => {
-      // Spread horizontally across 16%..84% width
-      const span = count === 1 ? 0 : Math.min(68, (count - 1) * 20);
-      const startX = 50 - span / 2;
-      const x = count === 1 ? 50 : startX + (span / (count - 1)) * idx;
-      const y = yMap[pos];
+      const span = count === 1 ? 0 : Math.min(64, (count - 1) * 24);
+      const startY = 52 - span / 2;
+      const rawY = count === 1 ? 52 : startY + (span / (count - 1)) * idx;
+      const y = Math.max(20, Math.min(84, rawY));
+      const x = Math.max(10, Math.min(90, xMap[pos]));
 
       result.push({
         entry,
@@ -108,168 +111,80 @@ export function TacticalBoard({
   const hasTeams = teamA.length > 0 || teamB.length > 0;
 
   return (
-    <div className="space-y-5">
-      {/* Header metrics strip */}
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[rgba(20,20,18,0.12)] pb-4">
-        <div className="flex flex-wrap items-center gap-6">
-          <div>
-            <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--ink-secondary)]">
-              <span className="inline-block h-2.5 w-2.5 rounded-full bg-[var(--ink-primary)]" />
-              Equipo A <span className="font-mono-num">({teamA.length})</span>
-            </div>
-            <div className="font-mono-num mt-0.5 text-[22px] font-medium leading-none text-[var(--ink-primary)]">
-              {avgA.toFixed(2).replace('.', ',')}
-              <span className="ml-1 text-[11px] text-[var(--ink-secondary)]">media</span>
+    <div className="space-y-4">
+      {/* Comparative scoreboard header */}
+      <div className="flex flex-col gap-3 rounded-xl border border-white/[0.08] bg-[#1E293B] p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center justify-between gap-4 sm:justify-start sm:gap-6">
+          <div className="flex items-center gap-3">
+            <span className="h-3 w-3 shrink-0 rounded-full bg-[#10B981]" aria-hidden="true" />
+            <div>
+              <div className="text-[11px] font-semibold tracking-wider text-[#94A3B8] uppercase">
+                Equipo A · <span className="font-display-num text-[13px]">{teamA.length}</span>
+              </div>
+              <div className="font-display-num text-[28px] leading-none font-bold text-[#34D399]">
+                {avgA.toFixed(2).replace('.', ',')}
+              </div>
             </div>
           </div>
 
-          <div className="h-8 w-px bg-[rgba(20,20,18,0.12)]" />
-
-          <div>
-            <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--ink-secondary)]">
-              <span className="inline-block h-2.5 w-2.5 rounded-full border-[1.5px] border-[var(--accent-vermilion)] bg-[var(--bg-paper)]" />
-              Equipo B <span className="font-mono-num">({teamB.length})</span>
-            </div>
-            <div className="font-mono-num mt-0.5 text-[22px] font-medium leading-none text-[var(--accent-vermilion)]">
-              {avgB.toFixed(2).replace('.', ',')}
-              <span className="ml-1 text-[11px] text-[var(--ink-secondary)]">media</span>
-            </div>
+          <div className="flex flex-col items-center px-2">
+            <span className="text-[10px] font-semibold tracking-wider text-[#94A3B8] uppercase">
+              VS
+            </span>
+            {hasTeams && (
+              <span className="font-display-num text-[13px] font-semibold text-[#94A3B8]">
+                Δ {diff.toFixed(2).replace('.', ',')}
+              </span>
+            )}
           </div>
 
-          {hasTeams && (
-            <div className="hidden sm:block">
-              <div className="text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--ink-secondary)]">
-                Brecha
+          <div className="flex items-center gap-3">
+            <div className="text-right sm:text-left">
+              <div className="text-[11px] font-semibold tracking-wider text-[#94A3B8] uppercase">
+                Equipo B · <span className="font-display-num text-[13px]">{teamB.length}</span>
               </div>
-              <div className="font-mono-num mt-0.5 text-[15px] font-medium leading-none text-[var(--ink-primary)]">
-                {diff.toFixed(2).replace('.', ',')}
+              <div className="font-display-num text-[28px] leading-none font-bold text-[#38BDF8]">
+                {avgB.toFixed(2).replace('.', ',')}
               </div>
             </div>
-          )}
+            <span
+              className="h-3 w-3 shrink-0 rounded-full bg-[#38BDF8] sm:order-first"
+              aria-hidden="true"
+            />
+          </div>
         </div>
 
         {isOrganizer && (
           <button
             type="button"
             onClick={onBalance}
-            className="touch-target inline-flex items-center gap-2 rounded-[2px] border border-[var(--ink-primary)] bg-[var(--ink-primary)] px-4 text-[13px] font-medium text-[var(--bg-paper)] transition-all hover:opacity-90 active:scale-[0.97]"
+            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#10B981] px-4 text-[13px] font-semibold text-[#022C22] transition-colors hover:bg-[#22C55E] active:scale-[0.97] sm:w-auto"
           >
-            <Scales size={16} weight="regular" />
+            <Scale size={16} strokeWidth={2.2} aria-hidden="true" />
             Equilibrar equipos
           </button>
         )}
       </div>
 
-      {/* Hint */}
       {isOrganizer && hasTeams && (
-        <p className="flex items-center gap-1.5 text-[12px] text-[var(--ink-secondary)]">
-          <ArrowsLeftRight size={13} />
-          Pulsa cualquier ficha para permutar el jugador entre Equipo A y Equipo B.
+        <p className="flex items-center gap-1.5 text-[12px] text-[#94A3B8]">
+          <ArrowLeftRight size={13} aria-hidden="true" className="text-[#34D399]" />
+          Toca cualquier ficha en el campo o en la lista para cambiarla de equipo.
         </p>
       )}
 
-      {/* Minimalist SVG Pitch */}
-      <div className="relative mx-auto w-full max-w-[520px] overflow-hidden border border-[rgba(20,20,18,0.16)] bg-[var(--bg-surface)]">
-        <div className="relative aspect-[3/4] w-full">
-          <svg
-            viewBox="0 0 300 400"
-            className="h-full w-full"
-            aria-label="Pizarra táctica"
-          >
-            {/* Outer pitch lines */}
-            <rect
-              x="12"
-              y="12"
-              width="276"
-              height="376"
-              fill="none"
-              stroke="rgba(20,20,18,0.22)"
-              strokeWidth="1"
-            />
-            {/* Halfway line */}
-            <line
-              x1="12"
-              y1="200"
-              x2="288"
-              y2="200"
-              stroke="rgba(20,20,18,0.22)"
-              strokeWidth="1"
-            />
-            {/* Center circle */}
-            <circle
-              cx="150"
-              cy="200"
-              r="34"
-              fill="none"
-              stroke="rgba(20,20,18,0.22)"
-              strokeWidth="1"
-            />
-            <circle cx="150" cy="200" r="2" fill="rgba(20,20,18,0.32)" />
+      {/* Tactical SVG pitch */}
+      <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0F241C]">
+        <div className="relative aspect-[5/3] w-full min-h-[270px]">
+          <PitchSvg variant="tactical" className="absolute inset-0 h-full w-full" />
 
-            {/* Top penalty area (Team A) */}
-            <rect
-              x="75"
-              y="12"
-              width="150"
-              height="58"
-              fill="none"
-              stroke="rgba(20,20,18,0.22)"
-              strokeWidth="1"
-            />
-            <rect
-              x="112"
-              y="12"
-              width="76"
-              height="24"
-              fill="none"
-              stroke="rgba(20,20,18,0.22)"
-              strokeWidth="1"
-            />
-            <circle cx="150" cy="54" r="1.5" fill="rgba(20,20,18,0.28)" />
-
-            {/* Bottom penalty area (Team B) */}
-            <rect
-              x="75"
-              y="330"
-              width="150"
-              height="58"
-              fill="none"
-              stroke="rgba(20,20,18,0.22)"
-              strokeWidth="1"
-            />
-            <rect
-              x="112"
-              y="364"
-              width="76"
-              height="24"
-              fill="none"
-              stroke="rgba(20,20,18,0.22)"
-              strokeWidth="1"
-            />
-            <circle cx="150" cy="346" r="1.5" fill="rgba(20,20,18,0.28)" />
-
-            {/* Subtle team labels */}
-            <text
-              x="22"
-              y="26"
-              fill="rgba(20,20,18,0.38)"
-              fontSize="8"
-              fontFamily="IBM Plex Mono, monospace"
-              letterSpacing="1.2"
-            >
-              EQUIPO A
-            </text>
-            <text
-              x="22"
-              y="381"
-              fill="rgba(217,56,30,0.65)"
-              fontSize="8"
-              fontFamily="IBM Plex Mono, monospace"
-              letterSpacing="1.2"
-            >
-              EQUIPO B
-            </text>
-          </svg>
+          {/* Team labels on pitch */}
+          <span className="pointer-events-none absolute top-2.5 left-3 rounded-md bg-[#0B1120]/70 px-2 py-0.5 text-[10px] font-bold tracking-wider text-[#34D399] uppercase">
+            Equipo A
+          </span>
+          <span className="pointer-events-none absolute top-2.5 right-3 rounded-md bg-[#0B1120]/70 px-2 py-0.5 text-[10px] font-bold tracking-wider text-[#38BDF8] uppercase">
+            Equipo B
+          </span>
 
           {/* Animated player tokens */}
           {tokens.map((token) => {
@@ -295,118 +210,119 @@ export function TacticalBoard({
                   stiffness: 360,
                   damping: 28,
                 }}
-                title={`${token.name} · ${token.pos} · Nivel ${token.skill}/5${isOrganizer ? ' (pulsar para cambiar equipo)' : ''}`}
+                title={`${token.name} · ${token.pos} · Nivel ${token.skill}/5${isOrganizer ? ' (toca para cambiar equipo)' : ''}`}
+                aria-label={`${token.name}, ${token.pos}, Equipo ${token.side}, nivel ${token.skill} de 5${isOrganizer ? '. Toca para cambiar de equipo' : ''}`}
                 className={cn(
-                  'absolute flex flex-col items-center outline-none select-none',
+                  'absolute flex min-h-[44px] min-w-[44px] flex-col items-center justify-center rounded-xl outline-none select-none focus-visible:ring-2 focus-visible:ring-[#34D399] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F241C]',
                   isOrganizer ? 'cursor-pointer active:scale-[0.94]' : 'cursor-default',
                 )}
               >
                 <span
                   className={cn(
-                    'font-mono-num flex h-9 w-9 items-center justify-center rounded-full border text-[11px] font-medium transition-colors',
+                    'font-display-num flex h-7 w-7 items-center justify-center rounded-full border-2 text-[11px] font-bold shadow-md sm:h-8 sm:w-8 sm:text-xs',
                     isTeamA
-                      ? 'border-[var(--ink-primary)] bg-[var(--ink-primary)] text-[var(--bg-paper)]'
-                      : 'border-[var(--accent-vermilion)] bg-[var(--bg-paper)] text-[var(--accent-vermilion)]',
+                      ? 'border-[#34D399] bg-[#10B981] text-[#022C22]'
+                      : 'border-[#7DD3FC] bg-[#0F172A] text-[#38BDF8]',
                   )}
                 >
                   {token.pos}
                 </span>
-                <span className="mt-0.5 max-w-[74px] truncate bg-[var(--bg-surface)]/90 px-1 text-[10px] font-medium leading-tight text-[var(--ink-primary)]">
+                <span className="mt-0.5 max-w-[58px] truncate rounded bg-[#0B1120]/85 px-1.5 py-0.5 text-[11px] leading-none font-semibold text-[#F8FAFC] sm:max-w-[78px]">
                   {token.name}
-                  <span className="font-mono-num ml-0.5 text-[var(--ink-secondary)]">
-                    {token.skill}
-                  </span>
                 </span>
               </motion.button>
             );
           })}
 
           {!hasTeams && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-              <p className="font-editorial text-[20px] text-[var(--ink-primary)]">
-                Equipos sin sortear
-              </p>
-              <p className="mt-1 max-w-xs text-[13px] text-[var(--ink-secondary)]">
-                Pulsa «Equilibrar equipos» para repartir porteros y líneas según nivel técnico.
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#0B1120]/55 px-6 text-center backdrop-blur-[1px]">
+              <p className="text-[18px] font-bold text-[#F8FAFC]">Equipos sin sortear</p>
+              <p className="mt-1 max-w-xs text-[13px] text-[#94A3B8]">
+                {isOrganizer
+                  ? 'Pulsa «Equilibrar equipos» para repartir porteros y líneas según nivel.'
+                  : 'El organizador aún no ha equilibrado las alineaciones.'}
               </p>
             </div>
           )}
         </div>
       </div>
 
-      {/* Line-by-line comparison table */}
+      {/* Team lists in 2 columns */}
       {hasTeams && (
-        <div className="grid grid-cols-1 gap-0 border-t border-[rgba(20,20,18,0.12)] sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {(['A', 'B'] as const).map((side) => {
             const list = (side === 'A' ? teamA : teamB).slice().sort((a, b) => {
               const ia = LINE_ORDER.indexOf(getEntryPosition(a, profilesById));
               const ib = LINE_ORDER.indexOf(getEntryPosition(b, profilesById));
               return ia - ib || getEntrySkill(b, profilesById) - getEntrySkill(a, profilesById);
             });
+            const isTeamA = side === 'A';
             return (
               <div
                 key={side}
-                className={cn(
-                  'py-3',
-                  side === 'A' && 'sm:border-r sm:border-[rgba(20,20,18,0.12)] sm:pr-4',
-                  side === 'B' && 'border-t border-[rgba(20,20,18,0.12)] sm:border-t-0 sm:pl-4',
-                )}
+                className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#1E293B]"
               >
-                <div className="mb-2 flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--ink-secondary)]">
-                  <span className="flex items-center gap-1.5">
+                <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-2.5">
+                  <span className="flex items-center gap-2 text-[13px] font-bold text-[#F8FAFC]">
                     <span
                       className={cn(
-                        'inline-block h-2 w-2 rounded-full',
-                        side === 'A'
-                          ? 'bg-[var(--ink-primary)]'
-                          : 'border border-[var(--accent-vermilion)] bg-[var(--bg-paper)]',
+                        'h-2.5 w-2.5 rounded-full',
+                        isTeamA ? 'bg-[#10B981]' : 'bg-[#38BDF8]',
                       )}
                     />
                     Equipo {side}
                   </span>
-                  <span className="font-mono-num">
+                  <span className="font-display-num text-[14px] font-semibold text-[#94A3B8]">
                     {list.length} jug.
                   </span>
                 </div>
-                <ul className="divide-y divide-[rgba(20,20,18,0.08)]">
+                <ul className="divide-y divide-white/[0.06]">
                   {list.map((entry) => {
                     const pos = getEntryPosition(entry, profilesById);
                     const skill = getEntrySkill(entry, profilesById);
-                    const name = getEntryShortName(entry, profilesById);
+                    const fullName = getEntryName(entry, profilesById);
                     return (
                       <li
                         key={entry.id}
-                        className="flex min-h-[40px] items-center justify-between gap-2 py-1"
+                        className="flex items-center justify-between gap-2 px-3.5 py-2.5"
                       >
-                        <div className="flex min-w-0 items-center gap-2">
-                          <span className="font-mono-num w-8 shrink-0 text-[10px] font-medium text-[var(--ink-secondary)]">
-                            {pos}
-                          </span>
-                          <span className="truncate text-[13px] text-[var(--ink-primary)]">
-                            {entry.isGuest ? `${entry.guestName ?? name}` : (entry.playerId ? profilesById[entry.playerId]?.fullName ?? name : name)}
-                          </span>
-                          {entry.isGuest && (
-                            <span className="font-mono-num shrink-0 border border-[rgba(20,20,18,0.16)] px-1 text-[9px] uppercase text-[var(--ink-secondary)]">
-                              INV
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <PlayerAvatar
+                            id={entry.playerId ?? entry.id}
+                            name={fullName}
+                            size="sm"
+                            isGuest={entry.isGuest}
+                          />
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <span className="truncate text-[13px] font-semibold text-[#F8FAFC]">
+                                {fullName}
+                              </span>
+                              {entry.isGuest && (
+                                <span className="shrink-0 rounded border border-white/15 bg-white/5 px-1 py-0.5 text-[9px] leading-none font-bold text-[#94A3B8] uppercase">
+                                  INV
+                                </span>
+                              )}
+                            </div>
+                            <div className="mt-1 flex items-center gap-2">
+                              <PositionBadge position={pos} size="sm" />
+                              <SkillStars level={skill} size="sm" />
+                            </div>
+                          </div>
+                        </div>
+                        {isOrganizer && (
+                          <button
+                            type="button"
+                            onClick={() => onSwapTeam(entry.id, isTeamA ? 'B' : 'A')}
+                            aria-label={`Mover a Equipo ${isTeamA ? 'B' : 'A'}`}
+                            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1 rounded-lg border border-white/10 bg-[#0F172A] px-2.5 text-[12px] font-semibold text-[#94A3B8] transition-colors hover:border-white/25 hover:text-[#F8FAFC] active:scale-[0.96]"
+                          >
+                            <ArrowLeftRight size={13} aria-hidden="true" />
+                            <span className="font-display-num text-[14px]">
+                              {isTeamA ? 'B' : 'A'}
                             </span>
-                          )}
-                        </div>
-                        <div className="flex shrink-0 items-center gap-2">
-                          <span className="font-mono-num text-[12px] text-[var(--ink-secondary)]">
-                            {skill}/5
-                          </span>
-                          {isOrganizer && (
-                            <button
-                              type="button"
-                              onClick={() => onSwapTeam(entry.id, side === 'A' ? 'B' : 'A')}
-                              aria-label={`Mover a Equipo ${side === 'A' ? 'B' : 'A'}`}
-                              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-[2px] border border-[rgba(20,20,18,0.16)] px-2 text-[10px] font-mono-num text-[var(--ink-secondary)] transition-colors hover:border-[var(--ink-primary)] hover:text-[var(--ink-primary)] active:scale-[0.96]"
-                            >
-                              <ArrowsLeftRight size={11} />
-                              {side === 'A' ? 'B' : 'A'}
-                            </button>
-                          )}
-                        </div>
+                          </button>
+                        )}
                       </li>
                     );
                   })}
@@ -417,35 +333,36 @@ export function TacticalBoard({
         </div>
       )}
 
+      {/* Unassigned players */}
       {unassigned.length > 0 && hasTeams && (
-        <div className="border-t border-[rgba(20,20,18,0.12)] pt-3">
-          <div className="mb-1.5 text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--ink-secondary)]">
-            Sin asignar <span className="font-mono-num">({unassigned.length})</span>
+        <div className="rounded-xl border border-white/[0.08] bg-[#1E293B] p-4">
+          <div className="mb-2.5 text-[12px] font-semibold text-[#94A3B8]">
+            Sin asignar · <span className="font-display-num text-[14px]">{unassigned.length}</span>
           </div>
           <div className="flex flex-wrap gap-2">
             {unassigned.map((entry) => (
               <div
                 key={entry.id}
-                className="flex items-center gap-2 border border-[rgba(20,20,18,0.14)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-[12px]"
+                className="flex items-center gap-2 rounded-lg border border-white/10 bg-[#0F172A] px-3 py-1.5 text-[13px] font-medium text-[#F8FAFC]"
               >
                 <span>{getEntryShortName(entry, profilesById)}</span>
                 {isOrganizer && (
-                  <>
+                  <div className="flex items-center gap-1">
                     <button
                       type="button"
                       onClick={() => onSwapTeam(entry.id, 'A')}
-                      className="font-mono-num inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[2px] border border-[var(--ink-primary)] px-2 text-[11px] active:scale-[0.96]"
+                      className="font-display-num inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#10B981]/40 bg-[#10B981]/15 px-2 text-[14px] font-bold text-[#34D399] active:scale-[0.96]"
                     >
                       A
                     </button>
                     <button
                       type="button"
                       onClick={() => onSwapTeam(entry.id, 'B')}
-                      className="font-mono-num inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[2px] border border-[var(--accent-vermilion)] px-2 text-[11px] text-[var(--accent-vermilion)] active:scale-[0.96]"
+                      className="font-display-num inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#38BDF8]/40 bg-[#38BDF8]/15 px-2 text-[14px] font-bold text-[#38BDF8] active:scale-[0.96]"
                     >
                       B
                     </button>
-                  </>
+                  </div>
                 )}
               </div>
             ))}
